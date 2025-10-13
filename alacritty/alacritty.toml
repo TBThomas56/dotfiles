@@ -11,7 +11,7 @@ opacity = 0.7
 blur = true
 
 [font]
-normal.family = "GeistMono Nerd Font" 
+normal.family = "FiraCode Nerd Font"
 normal.style = "Medium"
 size = 14
 

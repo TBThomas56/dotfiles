@@ -1,7 +1,7 @@
 -- load defaults i.e lua_lsp
 require("nvchad.configs.lspconfig").defaults()
 
-local lspconfig = require("lspconfig")
+local nvlsp = require("nvchad.configs.lspconfig")
 
 -- Default Servers
 local servers = {
@@ -21,18 +21,24 @@ local servers = {
 	"jsonls",
 	"yamlls",
 }
-local nvlsp = require("nvchad.configs.lspconfig")
 
--- lsps with default config
+-- Configure servers with default config
 for _, lsp in ipairs(servers) do
-	lspconfig[lsp].setup({
+	vim.lsp.config[lsp] = {
+		cmd = vim.lsp.config[lsp] and vim.lsp.config[lsp].cmd or nil,
+		root_markers = vim.lsp.config[lsp] and vim.lsp.config[lsp].root_markers or nil,
 		on_attach = nvlsp.on_attach,
 		on_init = nvlsp.on_init,
 		capabilities = nvlsp.capabilities,
-	})
+	}
+	vim.lsp.enable(lsp)
 end
 
-lspconfig.helm_ls.setup({
+-- Custom configuration for helm_ls
+vim.lsp.config.helm_ls = vim.tbl_deep_extend("force", vim.lsp.config.helm_ls or {}, {
+	on_attach = nvlsp.on_attach,
+	on_init = nvlsp.on_init,
+	capabilities = nvlsp.capabilities,
 	settings = {
 		["helm-ls"] = {
 			yamlls = {
@@ -41,10 +47,4 @@ lspconfig.helm_ls.setup({
 		},
 	},
 })
-
--- configuring single server, example: typescript
--- lspconfig.ts_ls.setup {
---   on_attach = nvlsp.on_attach,
---   on_init = nvlsp.on_init,
---   capabilities = nvlsp.capabilities,
--- }
+vim.lsp.enable("helm_ls")
